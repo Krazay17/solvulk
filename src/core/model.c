@@ -2,8 +2,8 @@
 #include "image.h"
 #include "sol_core.h"
 #include "sol_math.h"
-#include "platform/platform.h"
-#include "render/render.h"
+#include "platform.h"
+#include "render.h"
 
 #define CGLTF_IMPLEMENTATION
 #include "cgltf/cgltf.h"
@@ -785,7 +785,7 @@ void Init_Anim_Masks(ModelKind kind, SolSkeleton *skel)
     }
 
     // Build upper-body mask: spine, head, arms
-    const char *upperRoots[] = {"spine.002"};
+    const char *upperRoots[] = {"spine.001"};
     for (int i = 0; i < sizeof(upperRoots) / sizeof(upperRoots[0]); i++)
     {
         int rootIdx = Sol_Skeleton_FindBone(skel, upperRoots[i]);

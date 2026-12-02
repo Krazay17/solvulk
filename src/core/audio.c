@@ -7,7 +7,6 @@
 #include "audio.h"
 #include "sol_math.h"
 #include "sol_core.h"
-#include "render/render.h"
 
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio/miniaudio.h"
@@ -231,11 +230,6 @@ void Sol_Audio_UpdateListener(vec3s pos, vec3s dir)
     ma_engine_listener_set_position(&audio_engine, 0, pos.x, pos.y, pos.z);
     ma_engine_listener_set_direction(&audio_engine, 0, dir.x, dir.y, dir.z);
 
-}
-
-void Sol_Update_Audio_FromView()
-{
-    Sol_Audio_UpdateListener(g_solView.pos, g_solView.dir);
 }
 
 // --- Loading ---

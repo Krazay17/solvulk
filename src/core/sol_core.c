@@ -8,13 +8,15 @@
 #include "sol_core.h"
 #include "sol_user.h"
 #include "sol_net.h"
+#include "sol_log.h"
 #include "world.h"
 #include "audio.h"
 #include "input.h"
 #include "image.h"
 #include "model.h"
 #include "font.h"
-#include "render/render.h"
+#include "debug.h"
+#include "render.h"
 
 #define SOL_MATH_IMPLEMENTATION
 #define QTABLE_RES_NAME "qtables"

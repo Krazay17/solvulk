@@ -6,12 +6,12 @@
  *
  */
 #include "sol_user.h"
-#include "world.h"
+#include "world/world.h"
 #include "input.h"
 #include "sol_core.h"
 #include "sol_math.h"
-#include "platform/platform.h"
-#include "render/render.h"
+#include "platform.h"
+#include "render.h"
 #include "audio.h"
 #include "prefabs.h"
 
@@ -35,13 +35,13 @@ static const UserActions user_mouse[SOL_MOUSE_COUNT] = {
 };
 
 static const SolActions key_binds[SOL_KEY_COUNT] = {
-    [SOL_KEY_1]     = ACTION_ABILITY1, //
-    [SOL_KEY_2]     = ACTION_ABILITY2, //
-    [SOL_KEY_3]     = ACTION_ABILITY3, //
-    [SOL_KEY_4]     = ACTION_ABILITY4, //
-    [SOL_KEY_SHIFT] = ACTION_ABILITY5, //
-    [SOL_KEY_Q]     = ACTION_ABILITY6, //
-    [SOL_KEY_E]     = ACTION_ABILITY7, //
+    [SOL_KEY_Q]     = ACTION_ABILITY1, //
+    [SOL_KEY_E]     = ACTION_ABILITY2, //
+    [SOL_KEY_SHIFT] = ACTION_ABILITY3, //
+    [SOL_KEY_1]     = ACTION_ABILITY4, //
+    [SOL_KEY_2]     = ACTION_ABILITY5, //
+    [SOL_KEY_3]     = ACTION_ABILITY6, //
+    [SOL_KEY_4]     = ACTION_ABILITY7, //
     [SOL_KEY_R]     = ACTION_ABILITY8, //
 
     [SOL_KEY_W]     = ACTION_FWD,      //
@@ -54,8 +54,8 @@ static const SolActions key_binds[SOL_KEY_COUNT] = {
     [SOL_KEY_TAB]   = ACTION_SCORE,    //
 };
 static const SolActions mouse_binds[SOL_MOUSE_COUNT] = {
-    [SOL_MOUSE_LEFT]  = ACTION_ABILITY6,
-    [SOL_MOUSE_RIGHT] = ACTION_ABILITY7,
+    [SOL_MOUSE_LEFT]  = ACTION_ABILITY1,
+    [SOL_MOUSE_RIGHT] = ACTION_ABILITY2,
 };
 
 void UserHit_Update(UserHit *user_hit)
@@ -177,8 +177,11 @@ void Entity_Actions()
     int id       = sol_user.view_ent;
     if (!world || id < 0)
         return;
-    SolMouse mouse = Sol_Input_GetMouse();
 
+    // if(Sol_Ability_AnyActive(world, id))
+    // sollog("ANYACTIVE");
+
+    SolMouse mouse   = Sol_Input_GetMouse();
     sol_user.actions = 0;
     float *yaw       = &sol_user.yaw;
     float *pitch     = &sol_user.pitch;
@@ -289,8 +292,7 @@ void User_Debug(double dt)
             ScMove3 *move = Sol_Comp_Get(world, id, ScMove3);
 
             static u32 prev_state = 0;
-
-            bool state_changed = move->state != prev_state;
+            bool state_changed    = move->state != prev_state;
             if (state_changed)
             {
                 Sol_Debug_AddText("MoveState", move_state_name[move->state]);
@@ -456,6 +458,8 @@ void Sol_User_PostTick(double dt)
         g_solView.up     = c->up;
         g_solView.target = vecAdd(c->pos, c->dir);
     }
+    
+    Ui_Update(game, dt);
 
     // forc(game, id, ScCombat)
     // {

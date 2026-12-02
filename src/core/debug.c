@@ -1,4 +1,6 @@
-#include "sol/sol.h"
+#include "debug.h"
+#include "sol_core.h"
+#include "render.h"
 
 #define MAX_DEBUGS 16
 #define MAX_STR_LEN 64
@@ -85,7 +87,7 @@ void Sol_Debug_Draw(double dt)
         }
         else
             sprintf(buffer, "%s: %.4f", debuggers.label[i], debuggers.value[i]);
-        SolFontDesc fontDesc = {
+        Text2DDesc fontDesc = {
             .layer = UILAYER_5,
             .x     = 6.0f,
             .y     = i * spacing + offset,
@@ -93,10 +95,10 @@ void Sol_Debug_Draw(double dt)
             .color = (vec4s){255, 0, 122, 255},
             .kind  = SOL_FONT_ICE,
         };
-        Sol_Render_DrawText2D(buffer, fontDesc);
+        Sol_Render_PushText2D(buffer, fontDesc);
     }
 
-    SolFontDesc fontDesc = {
+    Text2DDesc fontDesc = {
         .layer = UILAYER_5,
         .x     = 6.0f,
         .y     = 24.0f,
@@ -104,7 +106,7 @@ void Sol_Debug_Draw(double dt)
         .color = (vec4s){0, 1, 0, 1},
         .kind  = SOL_FONT_ICE,
     };
-    Sol_Render_DrawText2D(fpsbuffer, fontDesc);
+    Sol_Render_PushText2D(fpsbuffer, fontDesc);
 }
 
 void Sol_FPS(double dt)
@@ -124,27 +126,3 @@ void Sol_FPS(double dt)
         total    = 0;
     }
 }
-
-// SolRayResult Sol_RaycastD(World *world, SolRay ray, float debugDuration)
-// {
-// SolRayResult result = Sol_Raycast(world, ray);
-// if (solState.debug)
-// {
-//     Sol_Line_Push(world, (SolLine){
-//                              .a      = ray.pos,
-//                              .b      = result.pos,
-//                              .aColor = (vec4s){1, 0, 0, 1},
-//                              .bColor = (vec4s){1, 0, 0, 1},
-//                              .ttl    = debugDuration,
-//                          });
-//     if (result.hit)
-//         Sol_Line_Push(world, (SolLine){
-//                                  .a = result.pos,
-//                                  .b = glms_vec3_add(result.pos, glms_vec3_scale(ray.dir, ray.dist - result.dist)),
-//                                  .aColor = (vec4s){0, 1, 0, 1},
-//                                  .bColor = (vec4s){0, 1, 0, 1},
-//                                  .ttl    = debugDuration,
-//                              });
-// }
-// return result;
-// }

@@ -7,8 +7,8 @@
  */
 #include "image.h"
 #include "sol_core.h"
-#include "platform/platform.h"
-#include "render/render_i.h"
+#include "platform.h"
+#include "render.h"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb/stb_image.h"
@@ -38,6 +38,7 @@ const char *image_path[SOL_TEXTURE_COUNT] = {
     [Sol_TEXTURE_HEALTHVIAL]       = "HealthVial.png",
     [Sol_TEXTURE_HEALTHVIALFILL]   = "HealthVialFill.png",
     [SOL_TEXTURE_STAFFICON]        = "StaffIcon.png",
+    [SOL_TEXTURE_MONEYBAR]         = "MoneyBar.png",
 
 #ifndef SOL_BUILD_DEMO
     [SOL_TEXTURE_SPIN_CARD]    = "TornadoCard.png",
@@ -96,7 +97,7 @@ SolTexture *Parse_Texture(void *data, size_t size, const char *extension, u32 id
 
     if (extension && strstr(extension, "webp"))
     {
-        image->pixels = WebPDecodeRGBA(data, size, &image->width, &image->height);
+        image->pixels = WebPDecodeRGBA(data, size, (int *)&image->width, (int *)&image->height);
         image->loaded = true;
         return image;
     }

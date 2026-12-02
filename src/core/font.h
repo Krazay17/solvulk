@@ -16,7 +16,7 @@ typedef struct
     vec4s outline;
     u32 layer;
     bool center;
-} SolFontDesc;
+} Text2DDesc;
 
 typedef struct
 {

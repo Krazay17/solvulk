@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
-project(solvulk C)
+project(sollib VERSION 1.0 LANGUAGES C)
+
 # --- Options & Global Settings ---
 option(BUILD_SHARED_LIBS "Build shared libs" OFF)
-option(HOT_RELOAD "Build for hot reload" OFF)
 
-set(BUILD_APP2 OFF CACHE BOOL "" FORCE)
+option(BUILD_APP2 "Build App 2" OFF)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -12,6 +12,8 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(EXTERN_DIR "${CMAKE_SOURCE_DIR}/extern")
+set(GFX_VULKAN ON CACHE BOOL "" FORCE)
+#set(WEBGPU ON CACHE BOOL "" FORCE)
 
 # --- Include Extern Subdirectory ---
 #add_subdirectory(extern)
@@ -19,7 +21,8 @@ set(EXTERN_DIR "${CMAKE_SOURCE_DIR}/extern")
 # --- Dependencies ---
 find_package(Vulkan REQUIRED)
 find_package(Threads REQUIRED)
-find_package(OpenMP REQUIRED)
+
+#find_package(OpenMP REQUIRED)
 
 if(MSVC)
     add_library(webp_lib STATIC IMPORTED)
@@ -34,13 +37,18 @@ else()
 endif()
 
 
-# --- Engine Target (solvulk) ---
-add_library(solvulk "")
+# --- Engine Target (sollib) ---
+add_library(sollib)
 
 # --- Core Sources ---
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c")
-list(FILTER SOURCES EXCLUDE REGEX "src/platform/.*")
-target_sources(solvulk PRIVATE ${SOURCES})
+
+if(GFX_VULKAN)
+    list(APPEND SOURCES 
+        "${CMAKE_CURRENT_SOURCE_DIR}/gfx/vk/vkrender.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/gfx/vk/vk_init.c"
+    )
+endif()
 
 # Platform Logic
 if(WIN32)
@@ -54,86 +62,76 @@ if(WIN32)
         INTERFACE_LINK_LIBRARIES "ws2_32;winmm"
     )
 
-    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/win32/*.c")
-    target_sources(solvulk PRIVATE ${PLATFORM_SOURCES})
-    target_compile_definitions(solvulk PUBLIC VK_USE_PLATFORM_WIN32_KHR)
+    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/platform/win32/*.c")
+    target_sources(sollib PRIVATE ${PLATFORM_SOURCES})
+    target_compile_definitions(sollib PUBLIC VK_USE_PLATFORM_WIN32_KHR)
     set(PLATFORM_LIBS user32 gdi32 dwmapi)
 else()
     find_package(X11 REQUIRED)
     list(FILTER SOURCES EXCLUDE REGEX "src/platform/win32/*.c")
-    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux/*.c")
-    target_sources(solvulk PRIVATE ${PLATFORM_SOURCES})
-    target_compile_definitions(solvulk PUBLIC VK_USE_PLATFORM_XLIB_KHR)
-    set(PLATFORM_LIBS X11::X11 Threads::Threads m dl)
+    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux/*.c")
+    target_sources(sollib PRIVATE ${PLATFORM_SOURCES})
+    target_compile_definitions(sollib PUBLIC VK_USE_PLATFORM_XLIB_KHR)
+    set(PLATFORM_LIBS X11::X11 m dl)
 endif()
+
 # Compiler Specifics
 if(MSVC)
-    #target_compile_options(solvulk PRIVATE /W2 /O2)
-    #set_property(TARGET solvulk PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    target_compile_options(sollib PUBLIC /W2 /O2 /experimental:c11atomics)
+elseif(CMAKE_C_COMPILER_ID MATCHES "Clang")
+    
 else()
-    #target_compile_options(solvulk PRIVATE -fopenmp)
+    target_compile_options(sollib PRIVATE -fopenmp)
 endif()
 
 if(BUILD_SHARED_LIBS)
-    target_compile_definitions(solvulk PUBLIC SOL_VULK_SHARED PRIVATE SOL_BUILD_DLL)
+    target_compile_definitions(sollib PUBLIC SOL_VULK_SHARED PRIVATE SOL_BUILD_DLL)
 endif()
 
-
-target_include_directories(solvulk 
+target_sources(sollib PRIVATE ${SOURCES})
+#target_precompile_headers(sollib PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.h")
+target_include_directories(sollib 
 PUBLIC 
     ${Vulkan_INCLUDE_DIRS}
     "${CMAKE_SOURCE_DIR}/include"
     "${CMAKE_SOURCE_DIR}/include/sol"
     "${CMAKE_SOURCE_DIR}/src"
+    "${CMAKE_SOURCE_DIR}/src/world"
+    "${CMAKE_SOURCE_DIR}/src/world/systems"
     "${CMAKE_SOURCE_DIR}/src/core"
-    "${CMAKE_SOURCE_DIR}/src/game"
     "${CMAKE_SOURCE_DIR}/src/systems"
-    "${CMAKE_SOURCE_DIR}/src/prefabs"
     "${EXTERN_DIR}"
     "${EXTERN_DIR}/cglm/include"
     "${EXTERN_DIR}/enet/include"
     "${EXTERN_DIR}/webp/src"
 )
 
-target_link_libraries(solvulk
+target_link_libraries(sollib
     PUBLIC 
         Vulkan::Vulkan
         enet
         webp_lib
         cglm_headers
-        OpenMP::OpenMP_C
+        #OpenMP::OpenMP_C
+        Threads::Threads
         ${PLATFORM_LIBS}
 )
 
-set_target_properties(solvulk PROPERTIES C_STANDARD 17 OUTPUT_NAME "solvulk")
+set_target_properties(sollib PROPERTIES C_STANDARD 17 OUTPUT_NAME "sollib")
 
 #--------------------------------------
 # BUILD APP
 #--------------------------------------
-if(WIN32)
-   add_executable(solapp 
-       "${CMAKE_SOURCE_DIR}/src/platform/win32/win_main.c"
-       "${CMAKE_SOURCE_DIR}/game/game.c"
-       #"${CMAKE_SOURCE_DIR}/assets/res.rc"
-   )
-   if(MSVC)
-       target_link_options(solapp PRIVATE "/ENTRY:mainCRTStartup"  "$<$<CONFIG:Release>:/NODEFAULTLIB:MSVCRTD>")
-       #target_link_options(solapp PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/SUBSYSTEM:WINDOWS>")
-   endif()
-
-else()
-   add_executable(solapp
-       "${CMAKE_SOURCE_DIR}/src/platform/linux/lin_main.c"
-       "${CMAKE_SOURCE_DIR}/game/game.c"
-   )
-
+add_executable(solapp 
+    "${CMAKE_SOURCE_DIR}/game/game.c"
+    #"${CMAKE_SOURCE_DIR}/assets/res.rc"
+)
+if(MSVC)
+    target_link_options(solapp PRIVATE "/ENTRY:mainCRTStartup"  "$<$<CONFIG:Release>:/NODEFAULTLIB:MSVCRTD>")
+    #target_link_options(solapp PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/SUBSYSTEM:WINDOWS>")
 endif()
 
-if(HOT_RELOAD)
-   target_include_directories(solapp PRIVATE ${SOL_PUBLIC_INCLUDE})
-else()
-   target_link_libraries(solapp PRIVATE solvulk ${PLATFORM_LIBS})
-endif()
+target_link_libraries(solapp PRIVATE sollib ${PLATFORM_LIBS})
 
 set_target_properties(solapp PROPERTIES 
    OUTPUT_NAME "SolApp"
@@ -149,11 +147,11 @@ add_custom_command(TARGET solapp POST_BUILD
 # Build Demo
 #--------------------------------------
 add_executable(soldemo 
-    "${CMAKE_SOURCE_DIR}/src/platform/win32/win_main.c"
+    "${CMAKE_SOURCE_DIR}/platform/win32/win_main.c"
     "${CMAKE_SOURCE_DIR}/game/demo.c"
     "${CMAKE_SOURCE_DIR}/assets/res_demo.rc"
 )
-target_link_libraries(soldemo PRIVATE solvulk ${PLATFORM_LIBS})
+target_link_libraries(soldemo PRIVATE sollib ${PLATFORM_LIBS})
 set_target_properties(soldemo PROPERTIES OUTPUT_NAME "SolDemo")
 #--------------------------------------
 # Build App2
@@ -168,13 +166,13 @@ if(WIN32)
     endif()
 endif()
 
-target_link_libraries(solapp2 PRIVATE solvulk ${PLATFORM_LIBS})
+target_link_libraries(solapp2 PRIVATE sollib ${PLATFORM_LIBS})
 set_target_properties(solapp2 PROPERTIES OUTPUT_NAME "SolApp2")
 endif()
 #--------------------------------------
 # compile shaders
 #--------------------------------------
-set(SHADER_DIR "${CMAKE_SOURCE_DIR}/src/core/render/shaders")
+set(SHADER_DIR "${CMAKE_SOURCE_DIR}/gfx/shaders")
 set(SHADER_OUTPUT_DIR "${CMAKE_SOURCE_DIR}/assets/shaders")
 file(MAKE_DIRECTORY ${SHADER_OUTPUT_DIR})
 
@@ -204,7 +202,7 @@ endforeach()
 
 add_custom_target(shaders ALL DEPENDS ${SHADER_OUTPUTS})
 
-add_dependencies(solvulk shaders)
+add_dependencies(sollib shaders)
 add_dependencies(solapp shaders)
 add_dependencies(soldemo shaders)
 if(BUILD_APP2)

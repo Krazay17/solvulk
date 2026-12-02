@@ -1,6 +1,6 @@
 #pragma once
-#include "types.h"
-#include "components.h"
+#include "sol/types.h"
+#include "component.h"
 
 #define MAX_USER_ITEMS 512
 
@@ -54,6 +54,8 @@ void Sol_User_Tick(double dt);
 void Sol_User_PostTick(double dt);
 void Sol_User_Draw(double dt);
 
+void Ui_Update(World *world, double dt);
+
 void Sol_User_SaveUserSettings();
 void Sol_User_LoadUserSettings();
 void Sol_User_ClearUserSettings();
@@ -62,3 +64,9 @@ void Sol_User_EnterGameWorld(u32 idx, bool sim_last, vec3s pos);
 void Sol_User_AddItem(SolItem *item);
 void Sol_User_AddItemLoose(SolItem *item);
 GameEnt Sol_User_GetGameEnt();
+
+void Sol_Ui_User_Update(World *hud, World *game, int user_ent);
+void Sol_Ui_Sync_AbilityItems(World *hud, World *game, int user_ent);
+void Sol_Ui_CloseInv(World *hud, vec3s *inv_pos);
+void Sol_Ui_Sync_Rules(World *hud, World *game, double dt);
+void Sol_Ui_Sync_Inventory(World *hud, World *game, int user_ent, vec3s pos);

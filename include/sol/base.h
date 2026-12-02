@@ -1,6 +1,5 @@
 #pragma once
 
-#include "cglm/types-struct.h"
 #include <stdbool.h>
 #include <float.h>
 #include <stdint.h>
@@ -13,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cglm/types-struct.h"
 #include "sol_buffer.h"
 
 #define SOL_VERSION 1
@@ -48,17 +48,8 @@ typedef int32_t       i32;
 typedef int64_t       i64;
 // typedef vec4s         Rect;
 
-typedef struct World World;
-typedef void (*UpdateFunc)(World *, double, double);
-
 static const float ONE_THIRD = 1.0f / 3.0f;
 
-#include <stdio.h>
-#include <stdbool.h>
-#include <stdint.h>
-#include <stddef.h>
-
-// Helper functions (use spaces instead of newlines)
 static inline void _sollog_int(int v)
 {
     printf("%d ", v);

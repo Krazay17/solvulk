@@ -6,7 +6,8 @@
  *
  */
 #pragma once
-#include "base.h"
+
+#include "sol/base.h"
 
 #ifdef SOL_VULK_SHARED
 #ifdef SOL_BUILD_DLL
@@ -41,6 +42,8 @@
 #define MAX_TOOLTIP_LINES 10
 
 #define SOL_GRAVITY {0.0f, -9.81f, 0.0f}
+
+typedef struct World World;
 
 typedef void (*UpdateFn)(World *, double);
 typedef void (*EntUpdate)(World *, int);
@@ -350,6 +353,7 @@ typedef enum
     REFKIND_ITEM,
     REFKIND_INVENTORY,
     REFKIND_HEALTHBAR,
+    REFKIND_MONEYBAR,
     REFKIND_RULESWINDOW,
     REFKIND_ENERGYBAR,
     REFKIND_ABILITYBAR,
@@ -694,6 +698,7 @@ typedef enum
     SOL_TEXTURE_SQUARERING,
     SOL_TEXTURE_CLOUDPARTICLE,
     SOL_TEXTURE_BLOODPARTICLE,
+    SOL_TEXTURE_MONEYBAR,
     SOL_TEXTURE_FIREBALL_CARD,
     SOL_TEXTURE_PISTOL_CARD,
     SOL_TEXTURE_SCYTHE_CARD,

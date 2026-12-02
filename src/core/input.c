@@ -1,8 +1,8 @@
 #include "input.h"
 #include "sol_core.h"
 #include "sol_math.h"
-#include "world.h"
-#include "platform/platform.h"
+#include "world/world.h"
+#include "platform.h"
 
 #define SOL_KEYCODE_SPACE 32
 #define SOL_KEYCODE_ESCAPE 27

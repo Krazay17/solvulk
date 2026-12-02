@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/base.h"
+#include "sol/types.h"
 
 typedef struct World World;
 typedef struct ScMove3 ScMove3;
@@ -21,18 +21,18 @@ typedef bool (*AiStateCanExit)(World *world, int id, ScAi *ai, u32 next);
 typedef bool (*AiStateCanEnter)(World *world, int id, ScAi *ai, u32 last);
 typedef void (*AiStateDraw)(World *world, int id, ScAi *ai);
 
-typedef void (*MoveStateUpdate)(World *world, int id, ScMove3 *move, ScCmd *cmd, float dt);
-typedef void (*MoveStateEnter)(World *world, int id, ScMove3 *move, ScCmd *cmd);
-typedef void (*MoveStateExit)(World *world, int id, ScMove3 *move, ScCmd *cmd);
-typedef bool (*MoveStateCanExit)(World *world, int id, ScMove3 *move, ScCmd *cmd, u32 next);
-typedef bool (*MoveStateCanEnter)(World *world, int id, ScMove3 *move, ScCmd *cmd, u32 last);
+typedef void (*MoveStateUpdate)(World *world, int id, ScMove3 *move, float dt);
+typedef void (*MoveStateEnter)(World *world, int id, ScMove3 *move);
+typedef void (*MoveStateExit)(World *world, int id, ScMove3 *move);
+typedef bool (*MoveStateCanExit)(World *world, int id, ScMove3 *move, u32 next);
+typedef bool (*MoveStateCanEnter)(World *world, int id, ScMove3 *move, u32 last);
 typedef void (*MoveStateDraw)(World *world, int id, ScMove3 *move);
 
-typedef void (*AbilityStateUpdate)(World *world, int id, ScAbility *ability, ScCmd *cmd, int slot, float dt);
-typedef void (*AbilityStateEnter)(World *world, int id, ScAbility *ability, ScCmd *cmd, int slot);
-typedef void (*AbilityStateExit)(World *world, int id, ScAbility *ability, ScCmd *cmd, int slot);
-typedef bool (*AbilityStateCanExit)(World *world, int id, ScAbility *ability, ScCmd *cmd, int slot);
-typedef bool (*AbilityStateCanEnter)(World *world, int id, ScAbility *ability, ScCmd *cmd, int slot);
+typedef void (*AbilityStateUpdate)(World *world, int id, ScAbility *ability, int slot, float dt);
+typedef void (*AbilityStateEnter)(World *world, int id, ScAbility *ability, int slot);
+typedef void (*AbilityStateExit)(World *world, int id, ScAbility *ability, int slot);
+typedef bool (*AbilityStateCanExit)(World *world, int id, ScAbility *ability, int slot);
+typedef bool (*AbilityStateCanEnter)(World *world, int id, ScAbility *ability, int slot);
 typedef void (*AbilityStateDraw)(World *world, int id, ScAbility *ability, int slot, float dt);
 typedef DefendResult (*AbilityStateDefend)(World *world, int id, ScAbility *ability, SolHit *hit, int slot);
 
@@ -80,11 +80,11 @@ typedef struct
 
 // typedef struct
 // {
-//     void (*AbilityStateUpdate)(World *world, int id, ScAbility *ability, ScCmd *cmd, float dt);
-//     void (*AbilityStateEnter)(World *world, int id, ScAbility *ability, ScCmd *cmd);
-//     void (*AbilityStateExit)(World *world, int id, ScAbility *ability, ScCmd *cmd);
-//     bool (*AbilityStateCanExit)(World *world, int id, ScAbility *ability, ScCmd *cmd, u32 next);
-//     bool (*AbilityStateCanEnter)(World *world, int id, ScAbility *ability, ScCmd *cmd, u32 last, int slot);
+//     void (*AbilityStateUpdate)(World *world, int id, ScAbility *ability, float dt);
+//     void (*AbilityStateEnter)(World *world, int id, ScAbility *ability);
+//     void (*AbilityStateExit)(World *world, int id, ScAbility *ability);
+//     bool (*AbilityStateCanExit)(World *world, int id, ScAbility *ability, u32 next);
+//     bool (*AbilityStateCanEnter)(World *world, int id, ScAbility *ability, u32 last, int slot);
 //     void (*AbilityStateDraw)(World *world, int id, ScAbility *ability, float dt);
 //     DefendResult (*AbilityStateDefend)(World *world, int id, ScAbility *ability, SolHit *hit);
 // } AbilityStateFunc;

@@ -89,8 +89,9 @@ void Create_Game()
         stage->isDirty      = true;
     }
 
-    Sol_Rules_Start(world, RULESKIND_CRYSTALPUSH);
+    // Sol_Rules_Start(world, RULESKIND_CRYSTALPUSH);
     forc(world, 0, SlRules)c->on_win = OnRulesWin;
+
     { // Player
         int id            = Sol_Prefab_Dude(world, (vec3s){0, 6, -5}, 1.0f);
         sol_user.view_ent = id;
@@ -108,7 +109,6 @@ void Create_Game2()
     World *world        = World_Create_AllSys();
     world->doesSimulate = false;
     world->doesRender   = false;
-    // WAddStep(world)     = RandomizeSpawn;
 
     { // Level
         int level1          = Sol_Create_Ent(world, (vec3s){0, 0, 0});
@@ -134,14 +134,14 @@ void Create_Game3()
     }
     for (int j = -2; j < 2; j++)
     {
-        vec3s spawn_pos     = {-10, 4, j * 2};
+        vec3s spawn_pos     = {-10.0f, 4.0f, (float)j * 2.0f};
         int id              = Sol_Prefab_Dude(world, spawn_pos, 1.0f);
         ScCombat *combat    = Sol_Comp_Add(world, id, ScCombat);
         combat->respawnTime = 2.0f;
     }
     for (int j = -2; j < 2; j++)
     {
-        vec3s spawn_pos     = {10, 4, j * 2};
+        vec3s spawn_pos     = {10.0f, 4.0f, (float)j * 2.0f};
         int id              = Sol_Prefab_Dude(world, spawn_pos, 1.0f);
         ScCombat *combat    = Sol_Comp_Add(world, id, ScCombat);
         combat->respawnTime = 2.0f;

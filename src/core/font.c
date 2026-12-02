@@ -1,7 +1,7 @@
 #include "font.h"
 #include "sol_math.h"
-#include "platform/platform.h"
-#include "render/render.h"
+#include "platform.h"
+#include "render.h"
 
 const char *font_path[SOL_FONT_COUNT] = {
     [SOL_FONT_ICE] = "atlas.json",
@@ -120,7 +120,7 @@ static TextBounds ParseBounds(const char *p, const char *end)
     return bounds;
 }
 
-// ShaderPushTexts Prepare_Text(const char *str, SolFontDesc desc)
+// ShaderPushTexts Prepare_Text(const char *str, Text2DDesc desc)
 // {
 //     float       x     = desc.x;
 //     float       y     = desc.y;

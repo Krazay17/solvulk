@@ -10,8 +10,6 @@
 #include "sol/sol.h"
 #include "prefabs.h"
 
-void Create_Sol_Game();
-
 void QuitApp(int flags);
 void W_Set_Ontop(int flags);
 void W_Set_Fullscreen(int flags);
@@ -82,7 +80,7 @@ static inline void Hook_SpawnDude(World *w, int a, int b)
     int id               = Sol_Prefab_Dude(game, spawn_pos, 1.0f);
     ScAi *ai             = Sol_Comp_Add(game, id, ScAi);
     ai->aggroRange       = 100.0f;
-    ai->available_states = (1u << AISTATE_AGGRO) | (1u << AISTATE_PATROL);
+    ai->available_states_mask = (1u << AISTATE_AGGRO) | (1u << AISTATE_PATROL);
 
     ScCombat *combat    = Sol_Comp_Add(game, id, ScCombat);
     combat->respawnTime = 3.0f;
@@ -99,7 +97,7 @@ static inline void Hook_SpawnDudes(World *w, int a, int b)
         int id               = Sol_Prefab_Dude(game, spawn_pos, 1.0f);
         ScAi *ai             = Sol_Comp_Add(game, id, ScAi);
         ai->aggroRange       = 100.0f;
-        ai->available_states = (1u << AISTATE_AGGRO) | (1u << AISTATE_PATROL);
+        ai->available_states_mask = (1u << AISTATE_AGGRO) | (1u << AISTATE_PATROL);
 
         ScCombat *combat     = Sol_Comp_Add(game, id, ScCombat);
         combat->respawnTime  = 3.0f;
@@ -343,9 +341,15 @@ static inline void Hook_Test(World *w, int a, int b)
     int id        = sol_user.view_ent;
     vec3s pos     = game->xform.pos[id];
     ScCmd *cmd    = Sol_Comp_Get(game, id, ScCmd);
-    vec3s fwd_pos = vecAdd(pos, vecSca(cmd->aimdir, 3.0f));
+    vec3s fwd_pos = vecAdd(pos, vecSca(cmd->aimdir, 15.0f));
 
-    Sol_Prefab_Pickup(game, fwd_pos);
+    int pickup = Sol_Prefab_Pickup(game, fwd_pos);
+    ScTracking *tracker = Sol_Comp_Add(game, pickup, ScTracking);
+    tracker->target = id;
+    tracker->range = 999.0f;
+    tracker->max_speed = 100.0f;
+    tracker->accel = 20.0f;
+    tracker->orbit_stop = 5.0f;
 
     // Sol_Prefab_GravPad(game, fwd_pos, (versors){0, 0, 0, 1});
     // int ent = Sol_Create_Ent(game, fwd_pos);

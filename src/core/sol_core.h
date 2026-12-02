@@ -96,12 +96,3 @@ int Sol_Core_Init();
 void Sol_Core_Deinit();
 
 void Sol_Window_OnResize(int x, int y, int width, int height);
-
-void Sol_Debug_Add(const char *text, float value);
-void Sol_Debug_AddText(const char *label, const char *value);
-void Sol_Debug_Draw(double dt);
-void Sol_FPS(double dt);
-
-int sollog_init();
-void sollog_close();
-void sollogf(const char *fmt, ...);

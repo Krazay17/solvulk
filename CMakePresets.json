@@ -34,6 +34,15 @@
             }
         },
         {
+            "name": "clang-rel",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/clang",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang-cl",
+                "WEBGPU": false
+            }
+        },
+        {
             "name": "debug",
             "inherits": "base",
             "binaryDir": "${sourceDir}/build/debug",

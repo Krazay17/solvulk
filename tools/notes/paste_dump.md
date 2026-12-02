@@ -1697,3 +1697,4 @@ int Sol_Spherecast(World *world, SolRay ray, SolRayResult *results, int max)
 //         }
 //     }
 // }
+

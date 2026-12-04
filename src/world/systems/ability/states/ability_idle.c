@@ -1,20 +1,20 @@
 #include "world.h"
 #include "estate.h"
 
-void Ability_Idle_Update(World *world, int id, ScAbility *ability, int slot, float dt)
+static void Ability_Idle_Update(World *world, int id, ScAbility *ability, int slot, float dt)
 {
 }
-void Ability_Idle_Enter(World *world, int id, ScAbility *ability, int slot)
+static void Ability_Idle_Enter(World *world, int id, ScAbility *ability, int slot)
 {
 }
-void Ability_Idle_Exit(World *world, int id, ScAbility *ability, int slot)
+static void Ability_Idle_Exit(World *world, int id, ScAbility *ability, int slot)
 {
 }
-bool Ability_Idle_CanExit(World *world, int id, ScAbility *ability, int slot)
+static bool Ability_Idle_CanExit(World *world, int id, ScAbility *ability, int slot)
 {
     return true;
 }
-bool Ability_Idle_CanEnter(World *world, int id, ScAbility *ability, int slot)
+static bool Ability_Idle_CanEnter(World *world, int id, ScAbility *ability, int slot)
 {
     return true;
 }

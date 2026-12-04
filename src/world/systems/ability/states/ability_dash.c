@@ -26,7 +26,7 @@ static void Spell(World *world, int id, ScAbility *ability, int slot, float dt)
     }
 }
 
-void Ability_Dash_Enter(World *world, int id, ScAbility *ability, int slot)
+static void Ability_Dash_Enter(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data = &ability->stateData[slot];
     ScCmd *cmd = Sol_Comp_Get(world, id, ScCmd);
@@ -49,19 +49,19 @@ void Ability_Dash_Enter(World *world, int id, ScAbility *ability, int slot)
     Sol_Buff_AddE(world, id, BUFFKIND_INVULN, id, 1.0f, data->conf.duration);
 }
 
-void Ability_Dash_Exit(World *world, int id, ScAbility *ability, int slot)
+static void Ability_Dash_Exit(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data = &ability->stateData[slot];
     data->cooldownRemaining = data->conf.cooldown;
 }
 
-bool Ability_Dash_CanExit(World *world, int id, ScAbility *ability, int slot)
+static bool Ability_Dash_CanExit(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data = &ability->stateData[slot];
     return data->elapsed > data->conf.duration * 0.8f;
 }
 
-bool Ability_Dash_CanEnter(World *world, int id, ScAbility *ability, int slot)
+static bool Ability_Dash_CanEnter(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data = &ability->stateData[slot];
 

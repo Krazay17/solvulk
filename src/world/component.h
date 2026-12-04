@@ -678,6 +678,7 @@ typedef enum
 } RulesKind;
 typedef enum
 {
+    RULESPHASE_PREP,
     RULESPHASE_START,
     RULESPHASE_ACTIVE,
     RULESPHASE_END,
@@ -723,7 +724,7 @@ struct SlRules
     int red_wins;
     int green_wins;
 
-    RulesOnWin on_win;
+    RulesOnWin on_end;
 };
 
 typedef struct

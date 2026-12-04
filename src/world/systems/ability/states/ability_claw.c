@@ -217,7 +217,7 @@ static void Charge(World *world, int id, ScAbility *ability, int slot, float dt)
     }
 }
 
-void Ability_Claw_Enter(World *world, int id, ScAbility *ability, int slot)
+static void Ability_Claw_Enter(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data = &ability->stateData[slot];
     data->conf             = Sol_Ability_GetSlotConf(world, id, slot);
@@ -236,14 +236,14 @@ void Ability_Claw_Enter(World *world, int id, ScAbility *ability, int slot)
     }
 }
 
-void Spell_Enter(World *world, int id, ScAbility *ability, int slot)
+static void Spell_Enter(World *world, int id, ScAbility *ability, int slot)
 {
     Sol_Event_Push(world, EVENTKIND_FX,
                    (SolEvent){.as.fx.kind = FXKIND_SWORDSWING, .pos = Sol_Body3_GetHead(world, id)});
     Ability_Claw_Enter(world, id, ability, slot);
 }
 
-void Ability_Claw_Exit(World *world, int id, ScAbility *ability, int slot)
+static void Ability_Claw_Exit(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data  = &ability->stateData[slot];
     data->cooldownRemaining = data->conf.cooldown;
@@ -251,20 +251,20 @@ void Ability_Claw_Exit(World *world, int id, ScAbility *ability, int slot)
     Sol_Weapon_Unextend(world, id);
 }
 
-bool Ability_Claw_CanExit(World *world, int id, ScAbility *ability, int slot)
+static bool Ability_Claw_CanExit(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data = &ability->stateData[slot];
     return true;
 }
 
-bool Ability_Claw_CanEnter(World *world, int id, ScAbility *ability, int slot)
+static bool Ability_Claw_CanEnter(World *world, int id, ScAbility *ability, int slot)
 {
     AbilityStateData *data = &ability->stateData[slot];
 
     return !(data->cooldownRemaining > 0.0f);
 }
 
-void Draw_Charge(World *world, int id, ScAbility *ability, int slot, float dt)
+static void Draw_Charge(World *world, int id, ScAbility *ability, int slot, float dt)
 {
     // AbilityStateData *data = &ability->stateData[slot];
     // Xform hand_xform       = Sol_Model_GetBoneXform(world, id, slot > 5 ? "weapon.R" : "weapon.L");
@@ -277,7 +277,7 @@ void Draw_Charge(World *world, int id, ScAbility *ability, int slot, float dt)
     // s->rotation            = (vec4s){hand_xform.rot.x, hand_xform.rot.y, hand_xform.rot.z, hand_xform.rot.w};
 }
 
-void Draw_Spell(World *world, int id, ScAbility *ability, int slot, float dt)
+static void Draw_Spell(World *world, int id, ScAbility *ability, int slot, float dt)
 {
     AbilityStateData *data = &ability->stateData[slot];
     // Xform hand_xform       = Sol_Model_GetBoneXform(world, id, "hand.L");
@@ -291,7 +291,7 @@ void Draw_Spell(World *world, int id, ScAbility *ability, int slot, float dt)
     // s->rotation  = (vec4s){hand_xform.rot.x, hand_xform.rot.y, hand_xform.rot.z, hand_xform.rot.w};
 }
 
-DefendResult Defend(World *world, int id, ScAbility *ability, SolHit *hit, int slot)
+static DefendResult Defend(World *world, int id, ScAbility *ability, SolHit *hit, int slot)
 {
     int dealer  = hit->dealer;
     ScCmd *cmd  = Sol_Comp_Get(world, id, ScCmd);

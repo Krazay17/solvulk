@@ -76,10 +76,10 @@ static inline void Hook_SpawnDude(World *w, int a, int b)
     World *game = Sol_User_GetGameWorld();
     float time  = game->tickTime;
 
-    vec3s spawn_pos      = {sinf(time) * 2, 5.0f, cosf(time) * 2.0f};
-    int id               = Sol_Prefab_Dude(game, spawn_pos, 1.0f);
-    ScAi *ai             = Sol_Comp_Add(game, id, ScAi);
-    ai->aggroRange       = 100.0f;
+    vec3s spawn_pos           = {sinf(time) * 2, 5.0f, cosf(time) * 2.0f};
+    int id                    = Sol_Prefab_Dude(game, spawn_pos, 1.0f);
+    ScAi *ai                  = Sol_Comp_Add(game, id, ScAi);
+    ai->aggroRange            = 100.0f;
     ai->available_states_mask = (1u << AISTATE_AGGRO) | (1u << AISTATE_PATROL);
 
     ScCombat *combat    = Sol_Comp_Add(game, id, ScCombat);
@@ -93,10 +93,10 @@ static inline void Hook_SpawnDudes(World *w, int a, int b)
     World *game = Sol_User_GetGameWorld();
     for (int i = 0; i < 200; i++)
     {
-        vec3s spawn_pos      = {sinf((float)i) * 80.0f, 100.f, cosf((float)i) * 80.0f};
-        int id               = Sol_Prefab_Dude(game, spawn_pos, 1.0f);
-        ScAi *ai             = Sol_Comp_Add(game, id, ScAi);
-        ai->aggroRange       = 100.0f;
+        vec3s spawn_pos           = {sinf((float)i) * 80.0f, 100.f, cosf((float)i) * 80.0f};
+        int id                    = Sol_Prefab_Dude(game, spawn_pos, 1.0f);
+        ScAi *ai                  = Sol_Comp_Add(game, id, ScAi);
+        ai->aggroRange            = 100.0f;
         ai->available_states_mask = (1u << AISTATE_AGGRO) | (1u << AISTATE_PATROL);
 
         ScCombat *combat     = Sol_Comp_Add(game, id, ScCombat);
@@ -301,38 +301,19 @@ static inline void Hook_Chill(World *w, int a, int b)
 
 static void OnRulesWin(World *w, SlRules *rules)
 {
-    for_set(w, ScCrystalPush)
-    {
-        int id = set->dense[i];
-        Sol_Destroy_Ent(w, id);
-    }
-    for_set(w, ScCombat)
-    {
-        int id = set->dense[i];
-        forc(w, id, ScScore)
-        {
-            c->kills  = 0;
-            c->deaths = 0;
-        }
-        Sol_Combat_Respawn(w, id, c);
-        Sol_Ability_SetAllIdle(w, id);
-        Sol_Comp_Rem(w, id, ScBuff);
-    }
-    for_set(w, ScProjectile)
-    {
-        int id = set->dense[i];
-        Sol_Destroy_Ent(w, id);
-    }
-
-    Sol_Rules_Start(w, rules->kind);
 }
 
-static inline void Hook_ForceRulesRestart(World *w, int a, int b)
+static inline void Hook_StartCrystal(World *w, int a, int b)
 {
-    World *game    = Sol_User_GetGameWorld();
-    SlRules *rules = Sol_Comp_Get(game, 0, SlRules);
-    if (rules)
-        OnRulesWin(game, rules);
+    World *game = Sol_User_GetGameWorld();
+    Sol_Rules_Start(game, RULESKIND_CRYSTALPUSH);
+    forc(game, 0, SlRules) c->on_end = OnRulesWin;
+}
+
+static inline void Hook_StopCrystal(World *w, int a, int b)
+{
+    World *game = Sol_User_GetGameWorld();
+    Sol_Rules_End(game, true);
 }
 
 static inline void Hook_Test(World *w, int a, int b)
@@ -343,12 +324,12 @@ static inline void Hook_Test(World *w, int a, int b)
     ScCmd *cmd    = Sol_Comp_Get(game, id, ScCmd);
     vec3s fwd_pos = vecAdd(pos, vecSca(cmd->aimdir, 15.0f));
 
-    int pickup = Sol_Prefab_Pickup(game, fwd_pos);
+    int pickup          = Sol_Prefab_Pickup(game, fwd_pos);
     ScTracking *tracker = Sol_Comp_Add(game, pickup, ScTracking);
-    tracker->target = id;
-    tracker->range = 999.0f;
-    tracker->max_speed = 100.0f;
-    tracker->accel = 20.0f;
+    tracker->target     = id;
+    tracker->range      = 999.0f;
+    tracker->max_speed  = 100.0f;
+    tracker->accel      = 20.0f;
     tracker->orbit_stop = 5.0f;
 
     // Sol_Prefab_GravPad(game, fwd_pos, (versors){0, 0, 0, 1});

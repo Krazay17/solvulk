@@ -60,6 +60,8 @@ void Sol_User_SaveUserSettings();
 void Sol_User_LoadUserSettings();
 void Sol_User_ClearUserSettings();
 World *Sol_User_GetGameWorld();
+World *Sol_User_GetHudWorld();
+World *Sol_User_GetMenuWorld();
 void Sol_User_EnterGameWorld(u32 idx, bool sim_last, vec3s pos);
 void Sol_User_AddItem(SolItem *item);
 void Sol_User_AddItemLoose(SolItem *item);

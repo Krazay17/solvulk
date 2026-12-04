@@ -444,6 +444,7 @@ void Sol_User_Tick(double dt)
 
 void Sol_User_PostTick(double dt)
 {
+    World *ui   = Sol_User_GetHudWorld();
     World *game = Sol_User_GetGameWorld();
     int id      = sol_user.view_ent;
     if (!game || id <= 0)
@@ -458,8 +459,8 @@ void Sol_User_PostTick(double dt)
         g_solView.up     = c->up;
         g_solView.target = vecAdd(c->pos, c->dir);
     }
-    
-    Ui_Update(game, dt);
+
+    Ui_Update(ui, dt);
 
     // forc(game, id, ScCombat)
     // {
@@ -490,6 +491,19 @@ World *Sol_User_GetGameWorld()
     if (sol_user.game_world < 0)
         return NULL;
     return solState.worlds[sol_user.game_world];
+}
+
+World *Sol_User_GetHudWorld()
+{
+    if (sol_user.hud_world < 0)
+        return NULL;
+    return solState.worlds[sol_user.hud_world];
+}
+World *Sol_User_GetMenuWorld()
+{
+    if (sol_user.menu_world < 0)
+        return NULL;
+    return solState.worlds[sol_user.menu_world];
 }
 
 GameEnt Sol_User_GetGameEnt()

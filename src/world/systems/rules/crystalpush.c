@@ -3,20 +3,84 @@
 #include "sol_math.h"
 #include "prefabs.h"
 
-static inline void Victory(World *world, SlRules *rules)
+static vec3s FindBossPos(World *world, int idx)
 {
-    if (rules->phase == RULESPHASE_END)
-        return;
+    vec3s pos = {0};
+    for_set(world, ScStage)
+    {
+        int id = set->dense[i];
+        forc(world, id, ScModel)
+        {
+            char buffer[32] = "PREFAB_Boss1";
+            snprintf(buffer, sizeof(buffer), "PREFAB_Boss%d", idx);
+            ModelPrefab *prefab = Sol_Model_GetPrefab(c, buffer);
+            if (prefab)
+            {
+                pos = prefab->pos;
+                return pos;
+            }
+        }
+    }
+    return pos;
+}
 
-    rules->phase = RULESPHASE_END;
+static void Start(World *world)
+{
+    forc(world, 0, SlRules)
+    {
+        c->kind  = RULESKIND_CRYSTALPUSH;
+        c->phase = RULESPHASE_ACTIVE;
 
-    if (rules->winner_team == 0)
-        rules->red_wins++;
-    else if (rules->winner_team == 1)
-        rules->green_wins++;
+        c->as.crystal_push.wave_rate         = 20.0f;
+        c->as.crystal_push._wave_accum       = c->as.crystal_push.wave_rate;
+        c->as.crystal_push.wave_minion_count = 6;
+        c->as.crystal_push.minion_rate       = 1.0f;
 
-    if (rules->on_win)
-        rules->on_win(world, rules);
+        c->as.crystal_push.spawn_a_player = (vec3s){0, 3, -80.0f};
+        c->as.crystal_push.spawn_b_player = (vec3s){0, 3, 80.0f};
+
+        c->as.crystal_push.bosses[0] = Sol_Prefab_Bozzer(world, FindBossPos(world, 0));
+        c->as.crystal_push.bosses[1] = Sol_Prefab_Bozzer(world, FindBossPos(world, 1));
+        c->as.crystal_push.bosses[2] = Sol_Prefab_Bozzer(world, FindBossPos(world, 2));
+        c->as.crystal_push.bosses[3] = Sol_Prefab_Bozzer(world, FindBossPos(world, 3));
+
+        c->as.crystal_push.crystal_a = Sol_Prefab_Crystal(world, (vec3s){0, 3, -90.0f}, 0);
+        c->as.crystal_push.crystal_b = Sol_Prefab_Crystal(world, (vec3s){0, 3, 90.0f}, 1);
+    }
+}
+
+static void End(World *world)
+{
+    forc(world, 0, SlRules)
+    {
+        if (c->winner_team == 0)
+            c->red_wins++;
+        else if (c->winner_team == 1)
+            c->green_wins++;
+
+        for_set(world, ScCrystalPush)
+        {
+            int id = set->dense[i];
+            Sol_Destroy_Ent(world, id);
+        }
+        for_set(world, ScCombat)
+        {
+            int id = set->dense[i];
+            forc(world, id, ScScore)
+            {
+                c->kills  = 0;
+                c->deaths = 0;
+            }
+            // Sol_Combat_Respawn(world, id, c);
+            // Sol_Ability_SetAllIdle(world, id);
+            // Sol_Comp_Rem(world, id, ScBuff);
+        }
+        for_set(world, ScProjectile)
+        {
+            int id = set->dense[i];
+            Sol_Destroy_Ent(world, id);
+        }
+    }
 }
 
 static inline void Active(World *world, double dt, SlRules *rules)
@@ -26,13 +90,13 @@ static inline void Active(World *world, double dt, SlRules *rules)
     forc(world, crystal_a, ScCombat) if (c->is_dead)
     {
         rules->winner_team = 1;
-        Victory(world, rules);
+        End(world);
         return;
     }
     forc(world, crystal_b, ScCombat) if (c->is_dead)
     {
         rules->winner_team = 0;
-        Victory(world, rules);
+        End(world);
         return;
     }
     float wave_rate   = rules->as.crystal_push.wave_rate;
@@ -81,7 +145,7 @@ static inline void Respawn(World *world, SlRules *rules)
     }
 }
 
-void CrystalPush(World *world, double dt, SlRules *rules)
+static void Update(World *world, double dt, SlRules *rules)
 {
     Respawn(world, rules);
     switch (rules->phase)
@@ -92,48 +156,4 @@ void CrystalPush(World *world, double dt, SlRules *rules)
     }
 }
 
-static vec3s FindBossPos(World *world, int idx)
-{
-    vec3s pos = {0};
-    for_set(world, ScStage)
-    {
-        int id = set->dense[i];
-        forc(world, id, ScModel)
-        {
-            char buffer[32] = "PREFAB_Boss1";
-            snprintf(buffer, sizeof(buffer), "PREFAB_Boss%d", idx);
-            ModelPrefab *prefab = Sol_Model_GetPrefab(c, buffer);
-            if (prefab)
-            {
-                pos = prefab->pos;
-                return pos;
-            }
-        }
-    }
-    return pos;
-}
-
-void CrystalPush_Start(World *world)
-{
-    forc(world, 0, SlRules)
-    {
-        c->kind  = RULESKIND_CRYSTALPUSH;
-        c->phase = RULESPHASE_ACTIVE;
-
-        c->as.crystal_push.wave_rate         = 20.0f;
-        c->as.crystal_push._wave_accum       = c->as.crystal_push.wave_rate;
-        c->as.crystal_push.wave_minion_count = 6;
-        c->as.crystal_push.minion_rate       = 1.0f;
-
-        c->as.crystal_push.spawn_a_player = (vec3s){0, 3, -80.0f};
-        c->as.crystal_push.spawn_b_player = (vec3s){0, 3, 80.0f};
-
-        c->as.crystal_push.bosses[0] = Sol_Prefab_Bozzer(world, FindBossPos(world, 0));
-        c->as.crystal_push.bosses[1] = Sol_Prefab_Bozzer(world, FindBossPos(world, 1));
-        c->as.crystal_push.bosses[2] = Sol_Prefab_Bozzer(world, FindBossPos(world, 2));
-        c->as.crystal_push.bosses[3] = Sol_Prefab_Bozzer(world, FindBossPos(world, 3));
-
-        c->as.crystal_push.crystal_a = Sol_Prefab_Crystal(world, (vec3s){0, 3, -90.0f}, 0);
-        c->as.crystal_push.crystal_b = Sol_Prefab_Crystal(world, (vec3s){0, 3, 90.0f}, 1);
-    }
-}
+const RulesFuncs Crystal_Funcs = {Start, Update, End};

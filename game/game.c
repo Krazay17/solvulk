@@ -60,7 +60,8 @@ void Create_Menu()
     Sol_Prefab_Button(world, Sol_Grid_Next(&grid), "Dudes", INTERACTFLAG_DRAGGABLE, UILAYER_4, Hook_SpawnDudes);
     Sol_Prefab_Button(world, Sol_Grid_Next(&grid), "Reflect", INTERACTFLAG_DRAGGABLE, UILAYER_4, Hook_TestReflect);
     Sol_Prefab_Button(world, Sol_Grid_Next(&grid), "TakeDamage", INTERACTFLAG_DRAGGABLE, UILAYER_4, Hook_TakeDamage);
-    Sol_Prefab_Button(world, Sol_Grid_Next(&grid), "RestartRules", INTERACTFLAG_DRAGGABLE, UILAYER_4, Hook_ForceRulesRestart);
+    Sol_Prefab_Button(world, Sol_Grid_Next(&grid), "StartCrystal", INTERACTFLAG_DRAGGABLE, UILAYER_4, Hook_StartCrystal);
+    Sol_Prefab_Button(world, Sol_Grid_Next(&grid), "StopCrystal", INTERACTFLAG_DRAGGABLE, UILAYER_4, Hook_StopCrystal);
     {
         int team_slider =
             Sol_Prefab_Slider(world, Sol_Grid_Next(&grid), "Team", INTERACTFLAG_DRAGGABLE, UILAYER_4, Hook_TeamChange);
@@ -90,7 +91,7 @@ void Create_Game()
     }
 
     // Sol_Rules_Start(world, RULESKIND_CRYSTALPUSH);
-    forc(world, 0, SlRules)c->on_win = OnRulesWin;
+    // forc(world, 0, SlRules)c->on_win = OnRulesWin;
 
     { // Player
         int id            = Sol_Prefab_Dude(world, (vec3s){0, 6, -5}, 1.0f);

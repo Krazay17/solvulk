@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 #include "component.h"
 
 #define MAX_USER_ITEMS 512

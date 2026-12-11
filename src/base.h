@@ -33,6 +33,8 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
+typedef struct World World;
+
 struct Rect
 {
     float x, y, w, h;

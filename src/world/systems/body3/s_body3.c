@@ -13,6 +13,7 @@
 #include "sol_user.h"
 #include <threads.h>
 #include <stdatomic.h>
+#include "jobs.h"
 // #include <omp.h>
 
 #define TERMINAL_VELOCITY -100.0f
@@ -629,8 +630,99 @@ const ShapeTriTest shape_tri_test[SHAPE3_CNT] = {
 // };
 
 static SolProfiler prof_body3 = {.name = "Body3"};
+const float max_grid_d2       = 512.0f * 512.0f;
 
-const float max_grid_d2 = 512.0f * 512.0f;
+typedef struct ThreadCtx
+{
+    World *world;
+    SparseSet_ScBody3 *set;
+    SlSpatial *spatial;
+    u32 chunk;
+} ThreadCtx;
+void Dynamic_Solver(uint32_t begin, uint32_t end, void *ctx_)
+{
+    ThreadCtx *ctx         = (ThreadCtx *)ctx_;
+    World *world           = ctx->world;
+    SlSpatial *spatial     = ctx->spatial;
+    SparseSet_ScBody3 *set = ctx->set;
+
+    u32 chunk_idx                  = begin / ctx->chunk;
+    ThreadContactBuffer *local_buf = &ctx->spatial->threadContacts[chunk_idx];
+    static _Thread_local IdBuffer id_buf;
+    if (!id_buf.ids)
+        solb_init(id_buf.ids, 64);
+    for (int i = begin; i < end; i++)
+    {
+        int id        = set->dense[i];
+        ScBody3 *body = &set->data[i];
+        Xform xform   = Xform_Get(world, id);
+
+        vec3s min = glms_vec3_sub(xform.pos, body->dims);
+        vec3s max = glms_vec3_add(xform.pos, body->dims);
+        int hits  = SpatialGrid_Query(spatial->grid_dynamic, min, max, &id_buf);
+        for (int j = 0; j < hits; j++)
+        {
+            int idB = id_buf.ids[j];
+            if (id == idB)
+                continue;
+            ScBody3 *bodyB = Sol_Comp_Get(world, idB, ScBody3);
+            if (!bodyB)
+                continue;
+            // if (!((body->mask) & (bodyB->mask << 16)))
+            //     continue;
+            Xform xformB = Xform_Get(world, idB);
+            SolContact contact;
+            if (shape_pair_test[body->shape][bodyB->shape] &&
+                shape_pair_test[body->shape][bodyB->shape](world, body, xform, bodyB, xformB, &contact))
+            {
+                contact.idA = id;
+                contact.idB = idB;
+                solb_push(local_buf->contacts, contact);
+            }
+        }
+    }
+}
+
+void Solver_Static(u32 begin, u32 end, void *ctx_)
+{
+    ThreadCtx *ctx         = (ThreadCtx *)ctx_;
+    World *world           = ctx->world;
+    SlSpatial *spatial     = ctx->spatial;
+    SparseSet_ScBody3 *set = ctx->set;
+
+    u32 chunk_idx                  = begin / ctx->chunk;
+    ThreadContactBuffer *local_buf = &ctx->spatial->threadContacts[chunk_idx];
+    static _Thread_local IdBuffer id_buf;
+    if (!id_buf.ids)
+        solb_init(id_buf.ids, 64);
+
+    for (int i = begin; i < end; i++)
+    {
+        int id        = set->dense[i];
+        ScBody3 *body = &set->data[i];
+        Xform xform   = Xform_Get(world, id);
+        vec3s min     = glms_vec3_sub(xform.pos, body->dims);
+        vec3s max     = glms_vec3_add(xform.pos, body->dims);
+        int hits      = SpatialGrid_Query(spatial->grid_static, min, max, &id_buf);
+        for (int j = 0; j < hits; j++)
+        {
+            int idB        = SPATIAL_UNPACK_ID(id_buf.ids[j]);
+            int idx        = SPATIAL_UNPACK_IDX(id_buf.ids[j]);
+            ScModel *model = Sol_Comp_Get(world, idB, ScModel);
+            SolContact contact;
+            if (!((body->mask) & COLLAYER_WORLD))
+                continue;
+            if (shape_tri_test[body->shape] &&
+                shape_tri_test[body->shape](world, id, idB, &spatial->tris_static[idx], &contact))
+            {
+                contact.idA = id;
+                contact.idB = idB;
+                solb_push(local_buf->contacts, contact);
+            }
+        }
+    }
+}
+
 void Body3_UpdateSub(World *world, double dt)
 {
     Prof_Begin(&prof_body3);
@@ -736,78 +828,25 @@ void Body3_UpdateSub(World *world, double dt)
                           solb_count(spatial->build_ids));
     }
 
-    // #pragma omp parallel if (body_count > 100)
     {
-        int thread_num                 = 0; // omp_get_thread_num();
-        ThreadContactBuffer *local_buf = &spatial->threadContacts[thread_num];
-        solb_set_count(local_buf->contacts, 0);
-        IdBuffer *id_buf = &spatial->threadIds[thread_num];
-        // #pragma omp for schedule(dynamic)
-        for (i = body_count - 1; i >= 0; i--)
+        u32 chunk      = body_count > 100 ? 32 : body_count;
+        u32 num_chunks = (body_count + chunk - 1) / chunk;
+        for (u32 c = 0; c < num_chunks; c++)
         {
-            int id        = set->dense[i];
-            ScBody3 *body = &set->data[i];
-            Xform xform   = Xform_Get(world, id);
-
-            vec3s min = glms_vec3_sub(xform.pos, body->dims);
-            vec3s max = glms_vec3_add(xform.pos, body->dims);
-            int hits  = SpatialGrid_Query(spatial->grid_dynamic, min, max, id_buf);
-            for (int j = 0; j < hits; j++)
-            {
-                int idB = id_buf->ids[j];
-                if (id == idB)
-                    continue;
-                ScBody3 *bodyB = Sol_Comp_Get(world, idB, ScBody3);
-                if (!bodyB)
-                    continue;
-                if (!((body->mask) & (bodyB->mask << 16)))
-                    continue;
-                Xform xformB = Xform_Get(world, idB);
-                SolContact contact;
-                if (shape_pair_test[body->shape][bodyB->shape] &&
-                    shape_pair_test[body->shape][bodyB->shape](world, body, xform, bodyB, xformB, &contact))
-                {
-                    contact.idA = id;
-                    contact.idB = idB;
-                    solb_push(local_buf->contacts, contact);
-                }
-            }
+            solb_set_count(spatial->threadContacts[c].contacts, 0);
         }
+        ThreadCtx ctx = {world, set, spatial, chunk};
+        parallel_for(body_count, chunk, Dynamic_Solver, &ctx);
+        parallel_for(body_count, chunk, Solver_Static, &ctx);
 
-        // #pragma omp for schedule(dynamic)
-        for (i = body_count - 1; i >= 0; i--)
+        for (u32 c = 0; c < num_chunks; c++)
         {
-            int id        = set->dense[i];
-            ScBody3 *body = &set->data[i];
-            Xform xform   = Xform_Get(world, id);
-            vec3s min     = glms_vec3_sub(xform.pos, body->dims);
-            vec3s max     = glms_vec3_add(xform.pos, body->dims);
-            int hits      = SpatialGrid_Query(spatial->grid_static, min, max, id_buf);
-            for (int j = 0; j < hits; j++)
-            {
-                int idB        = SPATIAL_UNPACK_ID(id_buf->ids[j]);
-                int idx        = SPATIAL_UNPACK_IDX(id_buf->ids[j]);
-                ScModel *model = Sol_Comp_Get(world, idB, ScModel);
-                SolContact contact;
-                if (!((body->mask) & COLLAYER_WORLD))
-                    continue;
-                if (shape_tri_test[body->shape] &&
-                    shape_tri_test[body->shape](world, id, idB, &spatial->tris_static[idx], &contact))
-                {
-                    contact.idA = id;
-                    contact.idB = idB;
-                    solb_push(local_buf->contacts, contact);
-                }
-            }
-        }
-
-        // #pragma omp critical
-        {
-            solb_push_array(spatial->contacts, local_buf->contacts, solb_count(local_buf->contacts));
+            u32 n = solb_count(spatial->threadContacts[c].contacts);
+            if (n > 0)
+                solb_push_array(spatial->contacts, spatial->threadContacts[c].contacts, n);
         }
     }
 
-    // #pragma omp for schedule(dynamic)
     for (i = 0; i < solb_count(spatial->contacts); i++)
     {
         Resolve_Contact(world, spatial->contacts[i]);

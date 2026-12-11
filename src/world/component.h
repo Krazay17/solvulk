@@ -7,7 +7,7 @@
  */
 #pragma once
 
-#include "sol/types.h"
+#include "types.h"
 
 #define MAX_BUFFS 32
 #define MAX_VIEWS 10
@@ -637,12 +637,13 @@ typedef struct SlContacts2
     SolContact *contacts;
 } SlContacts2;
 
+typedef struct Ribbon Ribbon;
 typedef struct
 {
     Ribbon *ribbons;
 } SlRibbon;
 
-typedef struct
+typedef struct ScRibbon
 {
     Ribbon *ribbons;
 } ScRibbon;

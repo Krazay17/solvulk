@@ -6,7 +6,7 @@
  *
  */
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 extern const u32 item_ability_map[ITEMKIND_COUNT][3];
 extern const u32 item_texture_map[ITEMKIND_COUNT];

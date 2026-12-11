@@ -7,7 +7,7 @@
  */
 #pragma once
 
-#include "sol/sol.h"
+#include "sol.h"
 #include "prefabs.h"
 
 void QuitApp(int flags);
@@ -213,6 +213,7 @@ static inline void Hook_AddItem(World *w, int a, int b)
         Sol_Inv_AddItem(game, id, &(SolItem){.item_kind = ITEMKIND_BOLT}, 0);
         Sol_Inv_AddItem(game, id, &(SolItem){.item_kind = ITEMKIND_CRYSTAL}, 0);
         Sol_Inv_AddItem(game, id, &(SolItem){.item_kind = ITEMKIND_STAFF}, 0);
+        Sol_Inv_AddItem(game, id, &(SolItem){.item_kind = ITEMKIND_SCYTHE}, 0);
     }
 }
 

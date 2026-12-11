@@ -17,6 +17,7 @@
 #include "font.h"
 #include "debug.h"
 #include "render.h"
+#include "jobs.h"
 
 #define SOL_MATH_IMPLEMENTATION
 #define QTABLE_RES_NAME "qtables"
@@ -34,6 +35,10 @@ int Sol_Init(void *hwnd, void *hInstance)
 
     solState.g_hwnd = hwnd;
     int result;
+
+    result = jobs_init(hardwar_thread_count());
+    if (result != 0)
+        printf("Jobs failed to init, code %d\n", result);
 
     result = sollog_init();
     if (result != 0)

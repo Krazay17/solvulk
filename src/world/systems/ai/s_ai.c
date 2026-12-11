@@ -126,14 +126,3 @@ void Ai_Step(World *world, double dt)
 
     Prof_EndEz(&ai_prof, true, dt);
 }
-
-void Sol_Ai_Reward(World *world, int id, float value, AiRewardTableMask table_mask)
-{
-    forc(world, id, ScAi)
-    {
-        if (table_mask & AIREWARD_MOVETABLE)
-            c->learning.reward_move += value;
-        if (table_mask & AIREWARD_COMBATTABLE)
-            c->learning.reward_combat += value;
-    }
-}

@@ -294,9 +294,7 @@ static void Draw(World *world, int id, ScAbility *ability, int slot, float dt)
         switch (data->as.bolt.bolt_state)
         {
         case 1: {
-            vec4s hand_pos4 = {hand_pos.x, hand_pos.y, hand_pos.z, 0.1f};
             vec4s anchor4   = {bolt_pos.x, bolt_pos.y, bolt_pos.z, 0.3f};
-            vec3s points[16];
             for (int i = 1; i < data->as.bolt.current_anchor + 1; i++)
             {
                 vec3s prev_anchor = data->as.bolt.anchor[i - 1];

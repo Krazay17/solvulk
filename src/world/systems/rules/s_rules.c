@@ -16,12 +16,17 @@ const RulesFuncs *rulesFuncs[RULESKIND_COUNT] = {
 void Rules_Update(World *world, double dt)
 {
     SlRules *rules = Sol_Comp_Get(world, 0, SlRules);
-    if (rulesFuncs[rules->kind] && rulesFuncs[rules->kind])
+    if (rules && rulesFuncs[rules->kind] && rulesFuncs[rules->kind])
         rulesFuncs[rules->kind]->update(world, dt, rules);
 }
 
 void Sol_Rules_Start(World *world, RulesKind kind)
 {
+    forc(world, 0, SlRules)
+    {
+        if (c->phase == RULESPHASE_ACTIVE)
+            Sol_Rules_End(world, true);
+    }
     if (rulesFuncs[kind] && rulesFuncs[kind]->start)
         rulesFuncs[kind]->start(world);
 }
@@ -34,9 +39,9 @@ void Sol_Rules_End(World *world, bool force)
             return;
         c->phase = RULESPHASE_END;
 
-        if (rulesFuncs[c->kind]->end)
+        if (rulesFuncs[c->kind] && rulesFuncs[c->kind]->end)
             rulesFuncs[c->kind]->end(world, force);
-
-        c->on_end(world, c);
+        if (c->on_end)
+            c->on_end(world, c);
     }
 }

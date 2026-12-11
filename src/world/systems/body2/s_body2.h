@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 #define TERMINAL_VELOCITY 1000.0f
 

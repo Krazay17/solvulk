@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 #include "sol_user.h"
 
 #define MAX_USERS 8

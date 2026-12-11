@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 #include "render.h"
 #include <vulkan/vulkan.h>

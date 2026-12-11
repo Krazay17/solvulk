@@ -21,11 +21,10 @@
 #include "render.h"
 #include "platform.h"
 #include "spatial_grid.h"
-#include "prefabs.h"
 #include "sol_log.h"
 
+#include "world/prefabs.h"
 #include "ribbon/s_ribbon.h"
-#include "model/s_model.h"
 #include "tracking/s_tracking.h"
 
 void Create_Sol_Game();

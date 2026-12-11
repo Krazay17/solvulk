@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 typedef struct World World;
 typedef struct ScMove3 ScMove3;

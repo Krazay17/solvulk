@@ -1,6 +1,6 @@
 #pragma once
 
-#include "sol/types.h"
+#include "types.h"
 
 typedef struct Gfx
 {

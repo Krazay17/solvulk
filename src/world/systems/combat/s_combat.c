@@ -99,7 +99,7 @@ static void OnDeath(World *world, int id, ScCombat *combat, u32 kind)
         {
             c->vel       = GLMS_VEC3_ZERO;
             c->base_mask = c->mask;
-            c->mask      = 0;
+            c->mask      = PHYSXMASK(0, c->mask & 0xFFFF);
         }
         if (combat->respawnTime == 0.0f && world->tickTime >= (combat->deathTime + DESTROY_TIMER))
             Sol_Destroy_Ent(world, id);
@@ -184,7 +184,6 @@ float Apply_Heal(ScCombat *combat, float amount)
     return healing_done;
 }
 
-
 void Combat_Update(World *world, double dt)
 {
     Chain_Update(world, dt);
@@ -229,7 +228,6 @@ bool Sol_Combat_UseEnergy(World *world, int id, float amount)
         {
             c->energyRegenDelay = 1.0f;
             c->energy -= amount;
-            // Sol_Ai_Reward(world, id, -amount, AIREWARD_COMBATTABLE);
             return true;
         }
     }

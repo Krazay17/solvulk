@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 #define MAX_PITCH (GLM_PI_2f - 0.01f)
 

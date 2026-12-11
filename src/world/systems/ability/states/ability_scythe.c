@@ -3,7 +3,7 @@
 #include "estate.h"
 #include "sol_math.h"
 
-#define MIN_POWER 0.2f
+#define MIN_POWER 0.5f
 
 static const float charge_stage_time[5] = {0.0f, 0.25f, 0.2f, 0.2f, 0.2f};
 #define CHARGE_STAGE_COUNT (sizeof(charge_stage_time) / sizeof(charge_stage_time[0]))
@@ -17,7 +17,7 @@ static const float dash_stage_time[4] = {0.4f, 0.7f, 0.4f, 0.3f};
 static void Charge(World *world, int id, ScAbility *ability, int slot, float dt)
 {
     AbilityStateData *data = &ability->stateData[slot];
-    ScCmd *cmd = Sol_Comp_Get(world, id, ScCmd);
+    ScCmd *cmd             = Sol_Comp_Get(world, id, ScCmd);
     StageProgress prog     = {0};
     if (data->stage > 0)
     {
@@ -108,7 +108,7 @@ static void Spell(World *world, int id, ScAbility *ability, int slot, float dt)
 static void Dash(World *world, int id, ScAbility *ability, int slot, float dt)
 {
     AbilityStateData *data = &ability->stateData[slot];
-    ScCmd *cmd = Sol_Comp_Get(world, id, ScCmd);
+    ScCmd *cmd             = Sol_Comp_Get(world, id, ScCmd);
     StageProgress prog     = {0};
     prog                   = Progress_Stage(data, dt, dash_stage_time, DASH_STAGE_COUNT, 0.0f);
     if (prog.finished)
@@ -127,8 +127,8 @@ static void Dash(World *world, int id, ScAbility *ability, int slot, float dt)
     case 1: {
         if (prog.advanced)
         {
-            forc(world, Sol_Equip_GetId(world, id, 5), ScWeapon) c->update_trail = true;
-            forc(world, Sol_Equip_GetId(world, id, 6), ScWeapon) c->update_trail = true;
+            forc(world, Sol_Equip_GetId(world, id, 0), ScWeapon) c->update_trail = true;
+            forc(world, Sol_Equip_GetId(world, id, 1), ScWeapon) c->update_trail = true;
         }
 
         forc(world, id, ScBody3)
@@ -215,10 +215,14 @@ static void Enter(World *world, int id, ScAbility *ability, int slot)
     data->hitgen           = Sol_Hitgen_Start(world);
     data->hitgen2          = Sol_Hitgen_Start(world);
     data->conf             = Sol_Ability_GetSlotConf(world, id, slot);
-    if (slot >= 5)
+    switch (slot_kind_map[slot])
+    {
+    case 1:
         data->power = MIN_POWER;
-    else
+        break;
+    default:
         data->power = data->conf.maxpower;
+    }
 }
 static void Exit(World *world, int id, ScAbility *ability, int slot)
 {

@@ -37,6 +37,7 @@ static bool thread_start(Thread *t, void (*f)(void *), void *a) {
   static void cond_wait(Cond *c, Mutex *m) { SleepConditionVariableSRW(c, m, INFINITE, 0); }
   static void cond_broadcast(Cond *c) { WakeAllConditionVariable(c); }
   static void cpu_pause(void)         { YieldProcessor(); }
+  int hardwar_thread_count() {SYSTEM_INFO sysinfo; GetSystemInfo(&sysinfo); return sysinfo.dwNumberOfProcessors;}
 #else  /* Emscripten (-pthread), Linux, macOS */
   #define HAS_THREADS 1
   #include <pthread.h>
@@ -108,7 +109,7 @@ static void worker(void *unused) {
 }
 #endif
 
-void jobs_init(uint32_t n) {
+int jobs_init(uint32_t n) {
 #if HAS_THREADS
     if (n > MAX_WORKERS) n = MAX_WORKERS;
     mutex_init(&P.mtx); cond_init(&P.wake);
@@ -118,6 +119,7 @@ void jobs_init(uint32_t n) {
 #else
     (void)n;
 #endif
+    return 0;
 }
 
 void jobs_shutdown(void) {

@@ -1,5 +1,14 @@
-#include "sol/types.h"
+/*
+ * File: s_rules.h
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-04
+ * 
+ */
+#pragma once
+#include "types.h"
 
+typedef struct World World;
 typedef struct SlRules SlRules;
 
 typedef void (*RulesStart)(World *world);

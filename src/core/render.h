@@ -6,7 +6,7 @@
  *
  */
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 #include "sol_buffer.h"
 
 #include "font.h"
@@ -18,7 +18,7 @@
 #define MAX_RECT_INSTANCES 0xfffu
 #define MAX_FONT_INSTANCES 0xffffu
 #define MAX_QUAD_INSTANCES 0xfffffu
-#define MAX_BUFFER_VERTS 0xffffu
+#define MAX_BUFFER_VERTS 0xfffffu
 
 typedef enum
 {

@@ -6,7 +6,7 @@
  *
  */
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 #include "sol_math.h"
 #include "sol_buffer.h"
 

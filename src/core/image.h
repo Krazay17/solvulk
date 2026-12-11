@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 #define MAX_GLOBAL_TEXTURES 512
 

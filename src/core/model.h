@@ -1,5 +1,5 @@
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 #define BLEND_SPEED_DEFAULT 0.2f
 

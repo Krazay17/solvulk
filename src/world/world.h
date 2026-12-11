@@ -6,7 +6,7 @@
  *
  */
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 #include "component.h"
 #include "configs.h"
 

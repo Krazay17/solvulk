@@ -8,6 +8,7 @@
 #include "component.h"
 #include "world.h"
 #include "spatial_grid.h"
+#include "jobs.h"
 // #include <omp.h>
 
 void Add_None(World *world, int id, void *c)
@@ -103,13 +104,12 @@ void SlSpatial_Init(World *world, SlSpatial *self)
     solb_init(self->build_mins, 64);
     solb_init(self->build_maxs, 64);
 
-    int max_threads = 4; // omp_get_max_threads();
-    solb_init(self->threadContacts, max_threads);
-    solb_set_count(self->threadContacts, max_threads);
-    solb_init(self->threadIds, max_threads);
-    solb_set_count(self->threadIds, max_threads);
+    solb_init(self->threadContacts, 64);
+    solb_set_count(self->threadContacts, 64);
+    solb_init(self->threadIds, 64);
+    solb_set_count(self->threadIds, 64);
 
-    for (int i = 0; i < max_threads; i++)
+    for (int i = 0; i < 64; i++)
     {
         solb_init(self->threadContacts[i].contacts, 256);
         solb_init(self->threadIds[i].ids, 32);

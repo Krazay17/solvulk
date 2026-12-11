@@ -9,6 +9,7 @@ static vec3s FindBossPos(World *world, int idx)
     for_set(world, ScStage)
     {
         int id = set->dense[i];
+
         forc(world, id, ScModel)
         {
             char buffer[32] = "PREFAB_Boss1";
@@ -90,13 +91,13 @@ static inline void Active(World *world, double dt, SlRules *rules)
     forc(world, crystal_a, ScCombat) if (c->is_dead)
     {
         rules->winner_team = 1;
-        End(world);
+        Sol_Rules_End(world, false);
         return;
     }
     forc(world, crystal_b, ScCombat) if (c->is_dead)
     {
         rules->winner_team = 0;
-        End(world);
+        Sol_Rules_End(world, false);
         return;
     }
     float wave_rate   = rules->as.crystal_push.wave_rate;

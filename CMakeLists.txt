@@ -12,8 +12,6 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(EXTERN_DIR "${CMAKE_SOURCE_DIR}/extern")
-set(GFX_VULKAN ON CACHE BOOL "" FORCE)
-#set(WEBGPU ON CACHE BOOL "" FORCE)
 
 # --- Include Extern Subdirectory ---
 #add_subdirectory(extern)
@@ -42,13 +40,7 @@ add_library(sollib)
 
 # --- Core Sources ---
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c")
-
-if(GFX_VULKAN)
-    list(APPEND SOURCES 
-        "${CMAKE_CURRENT_SOURCE_DIR}/gfx/vk/vkrender.c"
-        "${CMAKE_CURRENT_SOURCE_DIR}/gfx/vk/vk_init.c"
-    )
-endif()
+list(FILTER SOURCES EXCLUDE REGEX "/src/(platform|gfx)/")
 
 # Platform Logic
 if(WIN32)
@@ -62,17 +54,26 @@ if(WIN32)
         INTERFACE_LINK_LIBRARIES "ws2_32;winmm"
     )
 
-    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/platform/win32/*.c")
-    target_sources(sollib PRIVATE ${PLATFORM_SOURCES})
+    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "src/platform/win32/*.c")
     target_compile_definitions(sollib PUBLIC VK_USE_PLATFORM_WIN32_KHR)
     set(PLATFORM_LIBS user32 gdi32 dwmapi)
 else()
     find_package(X11 REQUIRED)
-    list(FILTER SOURCES EXCLUDE REGEX "src/platform/win32/*.c")
-    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux/*.c")
-    target_sources(sollib PRIVATE ${PLATFORM_SOURCES})
+    file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "src/platform/linux/*.c")
     target_compile_definitions(sollib PUBLIC VK_USE_PLATFORM_XLIB_KHR)
     set(PLATFORM_LIBS X11::X11 m dl)
+endif()
+
+# Graphics backend
+set(SOL_GFX "VULKAN" CACHE STRING "Graphics backend: VULKAN or WEBGPU")
+set_property(CACHE SOL_GFX PROPERTY STRINGS VULKAN WEBGPU)
+
+if(SOL_GFX STREQUAL "VULKAN")
+    file(GLOB GFX_SOURCES CONFIGURE_DEPENDS "src/gfx/vk/*.c")
+    target_compile_definitions(sollib PUBLIC SOL_GFX_VULKAN)
+elseif(SOL_GFX STREQUAL "WEBGPU")
+    file(GLOB GFX_SOURCES CONFIGURE_DEPENDS "src/gfx/webgpu/*.c")
+    target_compile_definitions(sollib PUBLIC SOL_GFX_WEBGPU)
 endif()
 
 # Compiler Specifics
@@ -88,18 +89,16 @@ if(BUILD_SHARED_LIBS)
     target_compile_definitions(sollib PUBLIC SOL_VULK_SHARED PRIVATE SOL_BUILD_DLL)
 endif()
 
-target_sources(sollib PRIVATE ${SOURCES})
+target_sources(sollib PRIVATE ${SOURCES} ${PLATFORM_SOURCES} ${GFX_SOURCES})
 #target_precompile_headers(sollib PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.h")
 target_include_directories(sollib 
 PUBLIC 
     ${Vulkan_INCLUDE_DIRS}
-    "${CMAKE_SOURCE_DIR}/include"
-    "${CMAKE_SOURCE_DIR}/include/sol"
     "${CMAKE_SOURCE_DIR}/src"
     "${CMAKE_SOURCE_DIR}/src/world"
     "${CMAKE_SOURCE_DIR}/src/world/systems"
     "${CMAKE_SOURCE_DIR}/src/core"
-    "${CMAKE_SOURCE_DIR}/src/systems"
+    "${CMAKE_SOURCE_DIR}/src/user"
     "${EXTERN_DIR}"
     "${EXTERN_DIR}/cglm/include"
     "${EXTERN_DIR}/enet/include"
@@ -128,7 +127,6 @@ add_executable(solapp
 )
 if(MSVC)
     target_link_options(solapp PRIVATE "/ENTRY:mainCRTStartup"  "$<$<CONFIG:Release>:/NODEFAULTLIB:MSVCRTD>")
-    #target_link_options(solapp PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/SUBSYSTEM:WINDOWS>")
 endif()
 
 target_link_libraries(solapp PRIVATE sollib ${PLATFORM_LIBS})
@@ -147,7 +145,6 @@ add_custom_command(TARGET solapp POST_BUILD
 # Build Demo
 #--------------------------------------
 add_executable(soldemo 
-    "${CMAKE_SOURCE_DIR}/platform/win32/win_main.c"
     "${CMAKE_SOURCE_DIR}/game/demo.c"
     "${CMAKE_SOURCE_DIR}/assets/res_demo.rc"
 )

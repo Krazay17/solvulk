@@ -5,7 +5,7 @@
  * Created: 2026-10-07
  *
  */
-#include "sol/types.h"
+#include "types.h"
 #include "world.h"
 #include "component.h"
 #include "estate.h"

@@ -6,7 +6,7 @@
  * Math!
  */
 #pragma once
-#include "sol/types.h"
+#include "types.h"
 
 #define CGLM_FORCE_DEPTH_ZERO_TO_ONE
 #include "cglm/struct.h"

@@ -1,7 +1,12 @@
+/*
+ * File: ffa.c
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-04
+ * 
+ */
 #include "s_rules.h"
 #include "world.h"
-#include "sol_math.h"
-#include "prefabs.h"
 
 static void Start(World *world)
 {
@@ -12,7 +17,7 @@ static void Start(World *world)
     }
 }
 
-static void End(World *world)
+static void End(World *world, bool force)
 {
 }
 

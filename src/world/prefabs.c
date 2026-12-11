@@ -5,7 +5,7 @@
  * Created: 2026-09-04
  *
  */
-#include "sol/sol.h"
+#include "sol.h"
 
 const ScCamera player_camera = {
     .fov              = 65.0f,

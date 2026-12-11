@@ -1,4 +1,4 @@
-#include "sol/types.h"
+#include "types.h"
 #include "estate.h"
 
 #define AI_ALPHA 0.166f   // 0.166f
@@ -27,4 +27,3 @@ void Convert_AiActionsM(ScAi *ai, ScCmd *cmd, AiKnowStateM next_knows_move);
 void Convert_AiActionsC(ScAi *ai, ScCmd *cmd, AiKnowStateC next_knows_combat);
 void Learn_Table(float *table, u32 num_actions, u32 next_knows, u32 action, u32 knows, float reward, float alpha,
                  float gamma);
-void Sol_Ai_Reward(World *world, int id, float value, AiRewardTableMask table_mask);
